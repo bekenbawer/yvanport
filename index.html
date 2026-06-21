@@ -1,0 +1,1000 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ekra Yvann Marc Arthur — Analyste Cyber</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+
+/* ═══════════════════════════════════════════════
+   VARIABLES & RESET
+═══════════════════════════════════════════════ */
+:root {
+  --cyan:   #00f5ff;
+  --violet: #bf00ff;
+  --green:  #00ff88;
+  --orange: #ff6b35;
+  --yellow: #ffcc00;
+  --darker: #020508;
+  --dark:   #050a0f;
+  --panel:  rgba(0,245,255,0.04);
+  --border: rgba(0,245,255,0.15);
+  --text:   #c8e6ff;
+  --dim:    rgba(200,230,255,0.5);
+  --mono:   'Share Tech Mono', monospace;
+  --display:'Orbitron', sans-serif;
+  --body:   'Rajdhani', sans-serif;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background: var(--darker);
+  color: var(--text);
+  font-family: var(--body);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ═══════════════════════════════════════════════
+   CURSOR
+═══════════════════════════════════════════════ */
+#cur {
+  position:fixed; top:0; left:0; pointer-events:none; z-index:9999;
+  width:20px; height:20px; border:2px solid var(--cyan); border-radius:50%;
+  transform:translate(-50%,-50%); transition:transform .1s; mix-blend-mode:screen;
+}
+#cur-dot {
+  position:fixed; top:0; left:0; pointer-events:none; z-index:9999;
+  width:4px; height:4px; background:var(--cyan); border-radius:50%;
+  transform:translate(-50%,-50%);
+}
+
+/* ═══════════════════════════════════════════════
+   CANVAS + SCANLINES
+═══════════════════════════════════════════════ */
+#bg { position:fixed; inset:0; z-index:0; pointer-events:none; }
+body::before {
+  content:''; position:fixed; inset:0; z-index:1; pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.08) 2px,rgba(0,0,0,.08) 4px);
+  animation:scan 8s linear infinite;
+}
+@keyframes scan { to { background-position:0 100px; } }
+
+/* ═══════════════════════════════════════════════
+   LOADER
+═══════════════════════════════════════════════ */
+#loader {
+  position:fixed; inset:0; z-index:10000; background:var(--darker);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  transition:opacity .8s;
+}
+.ld-logo { font-family:var(--display); font-size:2rem; color:var(--cyan); margin-bottom:2rem; letter-spacing:8px; }
+.ld-track { width:300px; height:2px; background:rgba(255,255,255,.08); margin-bottom:1rem; }
+.ld-fill  { height:100%; background:linear-gradient(90deg,var(--cyan),var(--violet)); width:0; transition:width .1s; }
+.ld-txt   { font-family:var(--mono); font-size:.7rem; color:var(--dim); }
+
+/* ═══════════════════════════════════════════════
+   NAV
+═══════════════════════════════════════════════ */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1rem 3rem;
+  background:rgba(2,5,8,.88); backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo { font-family:var(--display); font-size:.95rem; color:var(--cyan); letter-spacing:4px; text-shadow:0 0 10px var(--cyan); }
+.nav-links { display:flex; gap:1.8rem; list-style:none; }
+.nav-links a {
+  font-family:var(--mono); font-size:.7rem; color:var(--dim);
+  text-decoration:none; letter-spacing:2px; text-transform:uppercase;
+  transition:color .3s; position:relative; padding-bottom:4px;
+}
+.nav-links a::after {
+  content:''; position:absolute; bottom:0; left:0; width:0; height:1px;
+  background:var(--cyan); transition:width .3s;
+}
+.nav-links a:hover { color:var(--cyan); }
+.nav-links a:hover::after { width:100%; }
+.nav-status { font-family:var(--mono); font-size:.68rem; color:var(--green); display:flex; align-items:center; gap:8px; }
+.dot {
+  width:8px; height:8px; border-radius:50%; background:var(--green);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(0,255,136,.4)} 50%{box-shadow:0 0 0 8px rgba(0,255,136,0)} }
+
+/* ═══════════════════════════════════════════════
+   SECTION WRAPPER + HEADER
+═══════════════════════════════════════════════ */
+.wrap { max-width:1200px; margin:0 auto; padding:7rem 2rem; position:relative; z-index:2; }
+.sec-head { display:flex; align-items:center; gap:1.5rem; margin-bottom:4rem; }
+.sec-line { flex:1; height:1px; background:linear-gradient(90deg,var(--cyan),transparent); }
+.sec-line.r { background:linear-gradient(270deg,var(--violet),transparent); }
+.sec-num  { font-family:var(--mono); font-size:.7rem; color:var(--cyan); letter-spacing:2px; }
+.sec-title {
+  font-family:var(--display); font-size:clamp(1.4rem,3vw,2.1rem);
+  font-weight:700; letter-spacing:4px; text-transform:uppercase; color:var(--text);
+}
+.divider { width:100%; height:1px; background:linear-gradient(90deg,transparent,var(--border),transparent); position:relative; z-index:2; }
+
+/* fade-in */
+.fi { opacity:0; transform:translateY(28px); transition:opacity .8s,transform .8s; }
+.fi.on { opacity:1; transform:translateY(0); }
+
+/* ═══════════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════════ */
+#accueil {
+  min-height:100vh; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  text-align:center; padding:6rem 2rem 4rem;
+  position:relative; z-index:2;
+}
+.hero-badge {
+  font-family:var(--mono); font-size:.7rem; letter-spacing:4px;
+  color:var(--violet); border:1px solid rgba(191,0,255,.3);
+  padding:6px 18px; margin-bottom:2rem; animation:flicker 3s infinite;
+}
+@keyframes flicker { 0%,90%,100%{opacity:1} 92%,98%{opacity:.4} }
+
+.hero-name {
+  font-family:var(--display); font-size:clamp(2.2rem,6.5vw,5rem);
+  font-weight:900; line-height:1; letter-spacing:2px;
+  background:linear-gradient(135deg,var(--cyan),var(--violet));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  margin-bottom:.5rem; position:relative;
+}
+.hero-name::before {
+  content:attr(data-text); position:absolute; top:0; left:0; width:100%;
+  background:linear-gradient(135deg,var(--cyan),var(--violet));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  animation:glitch 4s infinite; clip-path:polygon(0 20%,100% 20%,100% 40%,0 40%);
+}
+@keyframes glitch {
+  0%,90%,100%{transform:translate(0);opacity:0}
+  92%{transform:translate(-4px,2px);opacity:.6}
+  94%{transform:translate(4px,-2px);opacity:.6}
+  96%{transform:translate(0);opacity:0}
+}
+.hero-sub {
+  font-family:var(--mono); font-size:clamp(.7rem,1.8vw,.95rem);
+  color:var(--dim); letter-spacing:5px; margin-bottom:3rem; text-transform:uppercase;
+}
+.hero-sub strong { color:var(--cyan); }
+.hero-stats { display:flex; gap:3rem; margin-bottom:3rem; justify-content:center; flex-wrap:wrap; }
+.hstat-val { font-family:var(--display); font-size:1.8rem; color:var(--cyan); display:block; text-shadow:0 0 20px var(--cyan); }
+.hstat-lbl { font-family:var(--mono); font-size:.6rem; color:var(--dim); letter-spacing:2px; }
+.hero-cta  { display:flex; gap:1.5rem; justify-content:center; flex-wrap:wrap; }
+
+/* ═══════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════ */
+.btn {
+  font-family:var(--display); font-size:.68rem; letter-spacing:3px; text-transform:uppercase;
+  padding:13px 30px; text-decoration:none; cursor:pointer; border:none;
+  position:relative; overflow:hidden; transition:all .3s;
+  display:inline-flex; align-items:center; gap:8px;
+}
+.btn::before {
+  content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);
+  transition:left .5s;
+}
+.btn:hover::before { left:100%; }
+.btn-c {
+  background:transparent; color:var(--cyan); border:2px solid var(--cyan);
+  box-shadow:0 0 18px rgba(0,245,255,.2),inset 0 0 18px rgba(0,245,255,.05);
+}
+.btn-c:hover { background:rgba(0,245,255,.1); box-shadow:0 0 36px rgba(0,245,255,.4); transform:translateY(-2px); }
+.btn-v {
+  background:transparent; color:var(--violet); border:2px solid rgba(191,0,255,.5);
+}
+.btn-v:hover { background:rgba(191,0,255,.1); border-color:var(--violet); box-shadow:0 0 28px rgba(191,0,255,.3); transform:translateY(-2px); }
+
+/* ═══════════════════════════════════════════════
+   ABOUT
+═══════════════════════════════════════════════ */
+.about-grid { display:grid; grid-template-columns:1fr 1.6fr; gap:4rem; align-items:start; }
+.about-avatar {
+  width:180px; height:180px; border-radius:50%; margin:0 auto 1.5rem;
+  background:linear-gradient(135deg,rgba(0,245,255,.08),rgba(191,0,255,.08));
+  border:3px solid var(--cyan); overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--display); font-size:2.8rem; color:var(--cyan);
+  position:relative;
+  box-shadow:0 0 40px rgba(0,245,255,.18),0 0 80px rgba(0,245,255,.08);
+  animation:aglow 3s ease-in-out infinite alternate;
+}
+@keyframes aglow {
+  from{box-shadow:0 0 40px rgba(0,245,255,.18),0 0 80px rgba(0,245,255,.08)}
+  to  {box-shadow:0 0 55px rgba(191,0,255,.25),0 0 100px rgba(191,0,255,.12);border-color:var(--violet)}
+}
+.about-avatar::before {
+  content:''; position:absolute; inset:-10px; border-radius:50%;
+  border:1px solid rgba(0,245,255,.18); animation:spin 8s linear infinite; z-index:2;
+}
+.about-avatar::after {
+  content:''; position:absolute; inset:-20px; border-radius:50%;
+  border:1px dashed rgba(191,0,255,.12); animation:spin 13s linear infinite reverse; z-index:2;
+}
+@keyframes spin { to{transform:rotate(360deg)} }
+.about-tags { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+.tag {
+  font-family:var(--mono); font-size:.63rem; padding:4px 11px;
+  border:1px solid rgba(0,245,255,.2); color:var(--cyan); background:rgba(0,245,255,.05);
+  letter-spacing:1px;
+}
+.about-bio p { font-size:1rem; line-height:1.85; color:var(--dim); margin-bottom:1.2rem; }
+.about-bio p:first-child { color:var(--text); }
+
+/* Mini info rows: langues / centres d'intérêt */
+.mini-grid { display:grid; grid-template-columns:1fr 1fr; gap:2rem; margin-top:2rem; }
+.mini-box {
+  background:var(--panel); border:1px solid var(--border); padding:1.4rem 1.6rem;
+}
+.mini-title {
+  font-family:var(--display); font-size:.72rem; letter-spacing:2px; color:var(--violet);
+  margin-bottom:1rem; text-transform:uppercase;
+}
+.lang-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:.7rem; font-size:.9rem; }
+.lang-row:last-child { margin-bottom:0; }
+.lang-name { color:var(--text); font-weight:600; }
+.lang-lvl  { font-family:var(--mono); font-size:.65rem; color:var(--cyan); border:1px solid rgba(0,245,255,.25); padding:2px 9px; }
+.interest-row { font-size:.9rem; color:var(--dim); margin-bottom:.5rem; display:flex; align-items:center; gap:8px; }
+.interest-row:last-child { margin-bottom:0; }
+
+@media (max-width:768px) { .mini-grid { grid-template-columns:1fr; } }
+
+/* formations */
+.form-list { display:flex; flex-direction:column; gap:1.4rem; margin-top:2.5rem; }
+.form-card {
+  padding:1.8rem 2rem; border:1px solid var(--border); background:var(--panel);
+  position:relative; overflow:hidden; transition:transform .3s,border-color .3s;
+}
+.form-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--cyan); }
+.form-card:hover { transform:translateX(8px); border-color:rgba(0,245,255,.35); }
+.form-head { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:.6rem; gap:1rem; flex-wrap:wrap; }
+.form-titre { font-family:var(--display); font-size:.95rem; color:var(--cyan); }
+.form-badge {
+  font-family:var(--mono); font-size:.58rem; letter-spacing:2px; padding:2px 9px;
+  background:rgba(0,255,136,.08); border:1px solid rgba(0,255,136,.3); color:var(--green); white-space:nowrap;
+}
+.form-etab   { font-family:var(--mono); font-size:.72rem; color:var(--violet); margin-bottom:.3rem; }
+.form-period { font-family:var(--mono); font-size:.68rem; color:var(--dim); margin-bottom:.7rem; }
+.form-desc   { font-size:.9rem; color:var(--dim); line-height:1.7; margin-bottom:.9rem; }
+.form-tags   { display:flex; flex-wrap:wrap; gap:6px; }
+.form-tag    { font-family:var(--mono); font-size:.58rem; padding:2px 8px; border:1px solid rgba(191,0,255,.22); color:var(--violet); background:rgba(191,0,255,.04); }
+
+/* ═══════════════════════════════════════════════
+   CERTIFICATION (NEW)
+═══════════════════════════════════════════════ */
+.cert-card {
+  margin-top:1.4rem;
+  display:grid; grid-template-columns:auto 1fr auto;
+  gap:1.8rem; align-items:center;
+  padding:2rem 2.2rem;
+  background:linear-gradient(135deg, rgba(0,245,255,.05), rgba(191,0,255,.04));
+  border:1px solid rgba(0,245,255,.25);
+  position:relative; overflow:hidden;
+}
+.cert-card::after {
+  content:''; position:absolute; top:0; right:0; width:140px; height:140px;
+  background:radial-gradient(circle, rgba(0,245,255,.12), transparent 70%);
+  pointer-events:none;
+}
+.cert-icon {
+  width:64px; height:64px; border-radius:50%;
+  background:rgba(0,245,255,.08); border:2px solid var(--cyan);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.8rem; box-shadow:0 0 24px rgba(0,245,255,.2);
+  flex-shrink:0;
+}
+.cert-body { min-width:0; }
+.cert-courses {
+  display:inline-block; font-family:var(--mono); font-size:.6rem; letter-spacing:1.5px;
+  color:var(--green); border:1px solid rgba(0,255,136,.3); background:rgba(0,255,136,.06);
+  padding:2px 9px; margin-bottom:.6rem;
+}
+.cert-name { font-family:var(--display); font-size:1.05rem; color:var(--text); margin-bottom:.3rem; line-height:1.4; }
+.cert-issuer { font-family:var(--mono); font-size:.7rem; color:var(--violet); margin-bottom:.3rem; }
+.cert-date { font-family:var(--mono); font-size:.65rem; color:var(--dim); margin-bottom:.9rem; }
+.cert-skills-line { font-size:.85rem; color:var(--dim); line-height:1.7; }
+.cert-skills-line strong { color:var(--cyan); font-weight:600; }
+.cert-verify {
+  font-family:var(--mono); font-size:.62rem; letter-spacing:1.5px; text-transform:uppercase;
+  color:var(--cyan); border:1px solid rgba(0,245,255,.35); padding:9px 16px;
+  text-decoration:none; white-space:nowrap; transition:all .3s;
+  display:inline-flex; align-items:center; gap:6px;
+}
+.cert-verify:hover { background:rgba(0,245,255,.1); box-shadow:0 0 20px rgba(0,245,255,.25); }
+
+@media (max-width:768px) {
+  .cert-card { grid-template-columns:1fr; text-align:center; }
+  .cert-icon { margin:0 auto; }
+}
+
+/* ═══════════════════════════════════════════════
+   PROJECTS
+═══════════════════════════════════════════════ */
+#projets-wrap { background:rgba(0,0,0,.28); position:relative; z-index:2; }
+.proj-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr));
+  gap:2rem; max-width:1200px; margin:0 auto; padding:0 2rem 7rem;
+}
+.proj-card {
+  background:rgba(2,5,8,.85); border:1px solid var(--border);
+  position:relative; overflow:hidden; cursor:pointer;
+  transition:transform .4s,border-color .3s; padding:2rem;
+}
+.proj-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:var(--pc,var(--cyan)); transform:scaleX(0); transform-origin:left; transition:transform .4s;
+}
+.proj-card:hover { transform:translateY(-8px); border-color:rgba(0,245,255,.3); }
+.proj-card:hover::before { transform:scaleX(1); }
+.proj-top  { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1rem; }
+.proj-icon { font-size:2rem; }
+.proj-ok   { font-family:var(--mono); font-size:.58rem; color:var(--green); border:1px solid rgba(0,255,136,.3); padding:2px 8px; background:rgba(0,255,136,.05); white-space:nowrap; }
+.proj-name { font-family:var(--display); font-size:1.05rem; margin-bottom:.6rem; color:var(--text); line-height:1.4; }
+.proj-desc { font-size:.875rem; line-height:1.7; color:var(--dim); margin-bottom:1.1rem; }
+.proj-tech { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:1.1rem; }
+.ptag      { font-family:var(--mono); font-size:.58rem; padding:3px 8px; background:rgba(0,245,255,.06); border:1px solid rgba(0,245,255,.18); color:var(--cyan); }
+.proj-foot { display:flex; justify-content:space-between; align-items:center; }
+.proj-cat  { font-family:var(--mono); font-size:.62rem; color:var(--dim); letter-spacing:1px; }
+
+/* ═══════════════════════════════════════════════
+   SKILLS — BADGES (NO PERCENTAGES)
+═══════════════════════════════════════════════ */
+.skills-sub {
+  font-family:var(--mono); font-size:.68rem; letter-spacing:3px; text-transform:uppercase;
+  color:var(--violet); margin:0 0 1.6rem; padding-bottom:.8rem;
+  border-bottom:1px solid rgba(191,0,255,.15);
+}
+.skills-sub:not(:first-child) { margin-top:3.2rem; }
+
+.badge-grid {
+  display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:1.1rem;
+}
+.skill-badge {
+  background:rgba(0,8,20,.75); border:1px solid rgba(255,255,255,.08);
+  border-top:3px solid var(--sc,var(--cyan));
+  padding:1.6rem 1.2rem; text-align:center;
+  transition:transform .35s, box-shadow .35s, border-color .35s;
+  opacity:0; transform:translateY(18px);
+}
+.skill-badge.on { opacity:1; transform:translateY(0); }
+.skill-badge:hover {
+  transform:translateY(-7px);
+  box-shadow:0 14px 32px rgba(0,245,255,.12);
+  border-color:var(--sc,var(--cyan));
+}
+.skill-badge .sb-icon {
+  font-size:1.9rem; margin-bottom:.7rem; display:block;
+  filter:drop-shadow(0 0 9px var(--sc,var(--cyan)));
+}
+.skill-badge .sb-name {
+  font-family:var(--body); font-weight:600; font-size:.92rem; color:#e8f4ff; line-height:1.3;
+}
+
+/* soft skill pills */
+.pill-row { display:flex; flex-wrap:wrap; gap:.8rem; }
+.pill {
+  font-family:var(--mono); font-size:.72rem; letter-spacing:.5px;
+  padding:9px 18px; border:1px solid rgba(0,255,136,.25);
+  background:rgba(0,255,136,.04); color:var(--green);
+  display:inline-flex; align-items:center; gap:8px;
+  transition:transform .3s, background .3s;
+}
+.pill:hover { transform:translateY(-3px); background:rgba(0,255,136,.1); }
+
+/* ═══════════════════════════════════════════════
+   TERMINAL
+═══════════════════════════════════════════════ */
+.terminal {
+  max-width:700px; margin:3.5rem auto 0;
+  background:rgba(0,0,0,.82); border:1px solid rgba(0,255,136,.18); font-family:var(--mono);
+}
+.term-bar {
+  background:rgba(0,255,136,.06); padding:8px 16px;
+  display:flex; align-items:center; gap:8px; border-bottom:1px solid rgba(0,255,136,.1);
+}
+.td { width:10px; height:10px; border-radius:50%; }
+.term-body { padding:1.5rem; }
+.tl  { font-size:.78rem; margin-bottom:6px; line-height:1.7; }
+.tp  { color:var(--green); }
+.tc  { color:var(--cyan); }
+.to  { color:var(--dim); }
+.tcur{ display:inline-block; width:10px; height:14px; background:var(--green); vertical-align:text-bottom; animation:blink 1s step-end infinite; }
+@keyframes blink { 50%{opacity:0} }
+
+/* ═══════════════════════════════════════════════
+   CONTACT
+═══════════════════════════════════════════════ */
+.contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:start; }
+.ct-title { font-family:var(--display); font-size:1.7rem; margin-bottom:1rem; color:var(--cyan); }
+.ct-desc  { font-size:1rem; color:var(--dim); line-height:1.8; margin-bottom:1.8rem; }
+.ct-avail {
+  display:inline-flex; align-items:center; gap:8px;
+  font-family:var(--mono); font-size:.68rem; color:var(--green);
+  border:1px solid rgba(0,255,136,.25); padding:7px 15px;
+  background:rgba(0,255,136,.04); margin-bottom:2rem;
+}
+.ct-links { display:flex; flex-direction:column; gap:1rem; }
+.ct-link {
+  display:flex; align-items:center; gap:1rem; padding:1.2rem 1.5rem;
+  border:1px solid var(--border); background:var(--panel);
+  text-decoration:none; color:var(--text); transition:all .3s;
+}
+.ct-link:hover { border-color:rgba(0,245,255,.4); transform:translateX(8px); }
+.ct-link-icon { font-size:1.3rem; }
+.ct-link-lbl  { font-family:var(--display); font-size:.78rem; color:var(--cyan); margin-bottom:2px; }
+.ct-link-val  { font-family:var(--mono); font-size:.68rem; color:var(--dim); }
+.ct-arr       { margin-left:auto; color:var(--cyan); font-size:1.1rem; transition:transform .3s; }
+.ct-link:hover .ct-arr { transform:translateX(5px); }
+
+/* form */
+.ct-form { display:flex; flex-direction:column; gap:1.2rem; }
+.fg  { display:flex; flex-direction:column; gap:5px; }
+.flbl { font-family:var(--mono); font-size:.63rem; color:var(--cyan); letter-spacing:2px; text-transform:uppercase; }
+.finp, .ftxt {
+  background:rgba(0,245,255,.03); border:1px solid var(--border);
+  color:var(--text); font-family:var(--mono); font-size:.85rem;
+  padding:11px 15px; outline:none; transition:border-color .3s; resize:none;
+}
+.finp:focus, .ftxt:focus { border-color:rgba(0,245,255,.5); }
+.ftxt { min-height:120px; }
+
+/* ═══════════════════════════════════════════════
+   FOOTER + SCROLL TOP
+═══════════════════════════════════════════════ */
+footer {
+  position:relative; z-index:2; border-top:1px solid var(--border);
+  padding:2rem 3rem; display:flex; justify-content:space-between; align-items:center;
+  font-family:var(--mono); font-size:.63rem; color:var(--dim); flex-wrap:wrap; gap:1rem;
+}
+.f-mid { font-family:var(--display); color:var(--cyan); font-size:.68rem; letter-spacing:4px; }
+#top {
+  position:fixed; bottom:2rem; right:2rem; z-index:100; width:42px; height:42px;
+  background:rgba(0,245,255,.08); border:1px solid rgba(0,245,255,.28); color:var(--cyan);
+  font-size:1.1rem; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  transition:all .3s; opacity:0; pointer-events:none;
+}
+#top.show { opacity:1; pointer-events:all; }
+#top:hover { background:rgba(0,245,255,.18); box-shadow:0 0 20px rgba(0,245,255,.3); }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media (max-width:768px) {
+  nav { padding:1rem 1.5rem; }
+  .nav-links { display:none; }
+  .about-grid,.contact-grid { grid-template-columns:1fr; gap:2.5rem; }
+  .hero-stats { gap:1.5rem; }
+  .proj-grid  { grid-template-columns:1fr; padding:0 1rem 5rem; }
+  .wrap       { padding:5rem 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cur"></div>
+<div id="cur-dot"></div>
+
+<!-- CANVAS -->
+<canvas id="bg"></canvas>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">SYS_BOOT</div>
+  <div class="ld-track"><div class="ld-fill" id="ld-fill"></div></div>
+  <div class="ld-txt"  id="ld-txt">Initialisation...</div>
+</div>
+
+<!-- ════════════════════════════════════════
+  NAV
+════════════════════════════════════════ -->
+<nav>
+  <div class="nav-logo">EY//SEC</div>
+  <ul class="nav-links">
+    <li><a href="#accueil">Accueil</a></li>
+    <li><a href="#apropos">À Propos</a></li>
+    <li><a href="#projets-wrap">Projets</a></li>
+    <li><a href="#competences">Compétences</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-status"><div class="dot"></div>ONLINE</div>
+</nav>
+
+<!-- ════════════════════════════════════════
+  HERO
+════════════════════════════════════════ -->
+<section id="accueil">
+  <div class="hero-badge">// ANALYSTE CYBER //</div>
+  <h1 class="hero-name" id="hname" data-text="Ekra Yvann Marc Arthur"></h1>
+  <p class="hero-sub">Réseaux &amp; Sécurité Informatique — <strong>Google Cybersecurity Certified</strong></p>
+  <div class="hero-stats">
+    <div><span class="hstat-val">4</span><span class="hstat-lbl">Projets Réalisés</span></div>
+    <div><span class="hstat-val">1</span><span class="hstat-lbl">Certification Google</span></div>
+    <div><span class="hstat-val">9</span><span class="hstat-lbl">Cours Cybersécurité</span></div>
+    <div><span class="hstat-val">A2</span><span class="hstat-lbl">Anglais</span></div>
+  </div>
+  <div class="hero-cta">
+    <a href="#projets-wrap" class="btn btn-c">⚡ Voir les Projets</a>
+    <a href="#contact"      class="btn btn-v">📡 Me Contacter</a>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════
+  À PROPOS
+════════════════════════════════════════ -->
+<div id="apropos" class="wrap">
+  <div class="sec-head fi">
+    <div class="sec-line"></div>
+    <span class="sec-num">01</span>
+    <h2 class="sec-title">À Propos</h2>
+    <div class="sec-line r"></div>
+  </div>
+
+  <div class="about-grid fi">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:1.5rem;">
+      <div class="about-avatar">EY</div>
+      <div class="about-tags">
+        <span class="tag">Cybersécurité</span>
+        <span class="tag">Réseaux</span>
+        <span class="tag">We.code</span>
+        <span class="tag">UVCI</span>
+        <span class="tag">Google Certified</span>
+      </div>
+    </div>
+    <div class="about-bio">
+      <p>Étudiant en <strong style="color:var(--cyan)">Réseaux et Sécurité Informatique</strong>, passionné par la cybersécurité et les technologies réseau.</p>
+      <p>Je possède des compétences en configuration de systèmes sécurisés, analyse de vulnérabilités et mise en place de réseaux protégés.</p>
+      <p>Motivé, rigoureux et capable d'apprendre rapidement, je suis à la recherche d'une opportunité pour développer mes compétences en cybersécurité.</p>
+    </div>
+  </div>
+
+  <!-- Langues & Centres d'intérêt -->
+  <div class="mini-grid fi">
+    <div class="mini-box">
+      <div class="mini-title">Langues</div>
+      <div class="lang-row"><span class="lang-name">Français</span><span class="lang-lvl">Natif</span></div>
+      <div class="lang-row"><span class="lang-name">Anglais</span><span class="lang-lvl">A2</span></div>
+    </div>
+    <div class="mini-box">
+      <div class="mini-title">Centres d'Intérêt</div>
+      <div class="interest-row">🔐 Cybersécurité et technologies</div>
+      <div class="interest-row">🎵 Musique et danse</div>
+      <div class="interest-row">⚽ Sport (football, basketball)</div>
+    </div>
+  </div>
+
+  <!-- Formations -->
+  <div class="form-list fi" style="margin-top:1rem;">
+    <div class="form-card">
+      <div class="form-head">
+        <span class="form-titre">We.code — Programme d'Excellence en Sécurité Numérique</span>
+        <span class="form-badge">ELITE</span>
+      </div>
+      <div class="form-etab">GIZ × Epitech × Union Européenne</div>
+      <div class="form-period">Janvier 2026 — Juin 2026</div>
+      <div class="form-desc">Sélectionné après un processus rigoureux. Ce programme m'a permis de transformer ma curiosité en compétences concrètes et de forger une nouvelle méthodologie de réflexion : analyser avec précision pour résoudre des problèmes réels.</div>
+      <div class="form-tags">
+        <span class="form-tag">Formation d'excellence</span>
+        <span class="form-tag">GIZ</span>
+        <span class="form-tag">Epitech</span>
+        <span class="form-tag">EU</span>
+      </div>
+    </div>
+    <div class="form-card">
+      <div class="form-head">
+        <span class="form-titre">Licence en cours — Réseaux &amp; Sécurité Informatique</span>
+        <span class="form-badge">CURRENT</span>
+      </div>
+      <div class="form-etab">Université Virtuelle de Côte d'Ivoire (UVCI) — Abidjan</div>
+      <div class="form-period">2024 — 2025</div>
+      <div class="form-desc">Formation axée sur la protection des systèmes numériques, l'architecture réseau, et la cybersécurité avancée.</div>
+      <div class="form-tags">
+        <span class="form-tag">Cybersécurité</span>
+        <span class="form-tag">Réseaux</span>
+        <span class="form-tag">UVCI</span>
+      </div>
+    </div>
+    <div class="form-card">
+      <div class="form-head">
+        <span class="form-titre">Baccalauréat</span>
+      </div>
+      <div class="form-etab">Lycée Moderne — Didiévi</div>
+      <div class="form-period">2023 — 2024</div>
+    </div>
+  </div>
+
+  <!-- Certification Google Cybersecurity (NOUVEAU) -->
+  <div class="cert-card fi">
+    <div class="cert-icon">🎓</div>
+    <div class="cert-body">
+      <span class="cert-courses">9 COURS COMPLÉTÉS</span>
+      <div class="cert-name">Google Cybersecurity Professional Certificate</div>
+      <div class="cert-issuer">Délivré par Coursera — Google Career Certificates</div>
+      <div class="cert-date">Obtenu le 27 mars 2026</div>
+      <div class="cert-skills-line">Compétences validées : <strong>Python</strong>, <strong>Linux</strong>, <strong>SQL</strong>, outils <strong>SIEM</strong>, et <strong>systèmes IDS</strong> — identification des risques, menaces et vulnérabilités en cybersécurité.</div>
+    </div>
+    <a href="https://coursera.org/verify/professional-cert/U602FAWOA43X" target="_blank" class="cert-verify">Vérifier ↗</a>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════
+  PROJETS
+════════════════════════════════════════ -->
+<div id="projets-wrap">
+  <div class="wrap" style="padding-bottom:2rem;">
+    <div class="sec-head fi">
+      <div class="sec-line"></div>
+      <span class="sec-num">02</span>
+      <h2 class="sec-title">Projets Académiques</h2>
+      <div class="sec-line r"></div>
+    </div>
+  </div>
+
+  <div class="proj-grid fi">
+
+    <!-- Projet 1 -->
+    <div class="proj-card" style="--pc:#ffcc00;">
+      <div class="proj-top">
+        <span class="proj-icon">🌐</span>
+        <span class="proj-ok">✓ Réalisé</span>
+      </div>
+      <div class="proj-name">Réalisation d'un Réseau Sécurisé</div>
+      <div class="proj-desc">Conception, découpage et optimisation de réseaux informatiques d'entreprise pour garantir une communication fluide et sécurisée entre les différents services.</div>
+      <div class="proj-tech">
+        <span class="ptag">VLAN</span><span class="ptag">OSPF</span><span class="ptag">Routage</span><span class="ptag">Network Design</span>
+      </div>
+      <div class="proj-foot">
+        <span class="proj-cat">Architecture Réseau</span>
+      </div>
+    </div>
+
+    <!-- Projet 2 -->
+    <div class="proj-card" style="--pc:#bf00ff;">
+      <div class="proj-top">
+        <span class="proj-icon">🎯</span>
+        <span class="proj-ok">✓ Réalisé</span>
+      </div>
+      <div class="proj-name">CTF &amp; Tests d'Intrusion</div>
+      <div class="proj-desc">Participation à des compétitions de cybersécurité (CTF) et réalisation de simulations d'attaques (phishing, injections de code) pour identifier les failles d'un système avant les pirates informatiques.</div>
+      <div class="proj-tech">
+        <span class="ptag">Pentest</span><span class="ptag">CTF</span><span class="ptag">Phishing</span><span class="ptag">Code Injection</span>
+      </div>
+      <div class="proj-foot">
+        <span class="proj-cat">Sécurité Offensive</span>
+      </div>
+    </div>
+
+    <!-- Projet 3 -->
+    <div class="proj-card" style="--pc:#00ff88;">
+      <div class="proj-top">
+        <span class="proj-icon">🔍</span>
+        <span class="proj-ok">✓ Réalisé</span>
+      </div>
+      <div class="proj-name">Audit Informatique</div>
+      <div class="proj-desc">Analyse approfondie et méthodique de l'infrastructure informatique pour vérifier si elle respecte les règles de l'art et repérer les vulnérabilités de configuration avant qu'elles ne soient exploitées.</div>
+      <div class="proj-tech">
+        <span class="ptag">Audit</span><span class="ptag">Vulnérabilités</span><span class="ptag">Conformité</span>
+      </div>
+      <div class="proj-foot">
+        <span class="proj-cat">Sécurité Défensive</span>
+      </div>
+    </div>
+
+    <!-- Projet 4 -->
+    <div class="proj-card" style="--pc:#00f5ff;">
+      <div class="proj-top">
+        <span class="proj-icon">🛡️</span>
+        <span class="proj-ok">✓ Réalisé</span>
+      </div>
+      <div class="proj-name">BlueShield SOC Lab</div>
+      <div class="proj-desc">Création d'un laboratoire de surveillance automatisé pour détecter et bloquer instantanément les tentatives d'intrusions et les attaques informatiques sur un serveur, via l'analyse des attaques cyber et la mise en place de solutions techniques de détection.</div>
+      <div class="proj-tech">
+        <span class="ptag">SIEM</span><span class="ptag">ELK Stack</span><span class="ptag">Snort</span><span class="ptag">Suricata</span>
+      </div>
+      <div class="proj-foot">
+        <span class="proj-cat">SOC / Surveillance &amp; Alerte</span>
+      </div>
+    </div>
+
+  </div><!-- /proj-grid -->
+</div><!-- /projets-wrap -->
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════
+  COMPÉTENCES
+════════════════════════════════════════ -->
+<div id="competences" class="wrap">
+  <div class="sec-head fi">
+    <div class="sec-line"></div>
+    <span class="sec-num">03</span>
+    <h2 class="sec-title">Compétences</h2>
+    <div class="sec-line r"></div>
+  </div>
+
+  <div class="fi">
+    <div class="skills-sub">Techniques</div>
+    <div class="badge-grid" id="tech-badges">
+      <div class="skill-badge" style="--sc:#00ff88;"><span class="sb-icon">🐉</span><span class="sb-name">Kali Linux</span></div>
+      <div class="skill-badge" style="--sc:#00f5ff;"><span class="sb-icon">🛡️</span><span class="sb-name">IDS/IPS — Snort &amp; Suricata</span></div>
+      <div class="skill-badge" style="--sc:#bf00ff;"><span class="sb-icon">🔐</span><span class="sb-name">VPN &amp; Sécurisation Réseau</span></div>
+      <div class="skill-badge" style="--sc:#ff6b35;"><span class="sb-icon">🗄️</span><span class="sb-name">SQL</span></div>
+      <div class="skill-badge" style="--sc:#ffcc00;"><span class="sb-icon">🐍</span><span class="sb-name">Python</span></div>
+      <div class="skill-badge" style="--sc:#00f5ff;"><span class="sb-icon">📡</span><span class="sb-name">Outils SIEM</span></div>
+      <div class="skill-badge" style="--sc:#bf00ff;"><span class="sb-icon">⚙️</span><span class="sb-name">Administration Systèmes</span></div>
+      <div class="skill-badge" style="--sc:#ff6b35;"><span class="sb-icon">🌐</span><span class="sb-name">Configuration Réseau</span></div>
+    </div>
+
+    <div class="skills-sub">Professionnelles</div>
+    <div class="pill-row">
+      <span class="pill">🧩 Résolution de problèmes</span>
+      <span class="pill">🤝 Travail en équipe</span>
+      <span class="pill">⚡ Adaptation rapide</span>
+      <span class="pill">📐 Organisation &amp; rigueur</span>
+    </div>
+  </div>
+
+  <!-- Terminal -->
+  <div class="terminal fi">
+    <div class="term-bar">
+      <div class="td" style="background:#ff5f57;"></div>
+      <div class="td" style="background:#febc2e;"></div>
+      <div class="td" style="background:#28c840;"></div>
+      <span style="font-size:.62rem;color:rgba(200,230,255,.35);margin-left:auto;">terminal@ekrayvann:~</span>
+    </div>
+    <div class="term-body">
+      <div class="tl"><span class="tp">ekrayvann@sec:~$</span> <span class="tc">whoami</span></div>
+      <div class="tl to">&nbsp;&nbsp;Ekra Yvann Marc Arthur — Analyste Cyber @ UVCI</div>
+      <div class="tl"><span class="tp">ekrayvann@sec:~$</span> <span class="tc">cat certifications.txt</span></div>
+      <div class="tl to">&nbsp;&nbsp;Google Cybersecurity Professional Certificate ✓</div>
+      <div class="tl"><span class="tp">ekrayvann@sec:~$</span> <span class="tc">echo $STATUS</span></div>
+      <div class="tl to">&nbsp;&nbsp;🟢 AVAILABLE_FOR_OPPORTUNITIES</div>
+      <div class="tl"><span class="tp">ekrayvann@sec:~$</span> <span class="tcur"></span></div>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- ════════════════════════════════════════
+  CONTACT
+════════════════════════════════════════ -->
+<div id="contact" class="wrap">
+  <div class="sec-head fi">
+    <div class="sec-line"></div>
+    <span class="sec-num">04</span>
+    <h2 class="sec-title">Contact</h2>
+    <div class="sec-line r"></div>
+  </div>
+
+  <div class="contact-grid fi">
+    <div>
+      <h3 class="ct-title">Initier le Contact</h3>
+      <p class="ct-desc">Disponible pour des opportunités de stage, de collaboration ou simplement pour échanger sur la cybersécurité et l'innovation.</p>
+      <div class="ct-avail"><div class="dot"></div>Disponible pour stages &amp; collaborations</div>
+      <div class="ct-links">
+
+        <a href="mailto:ekrayvann016@gmail.com" class="ct-link">
+          <span class="ct-link-icon">✉️</span>
+          <div>
+            <div class="ct-link-lbl">Email</div>
+            <div class="ct-link-val">ekrayvann016@gmail.com</div>
+          </div>
+          <span class="ct-arr">→</span>
+        </a>
+
+        <a href="tel:+2250747250682" class="ct-link">
+          <span class="ct-link-icon">📱</span>
+          <div>
+            <div class="ct-link-lbl">Téléphone</div>
+            <div class="ct-link-val">+225 07 47 25 06 82</div>
+          </div>
+          <span class="ct-arr">→</span>
+        </a>
+
+        <a href="#" class="ct-link">
+          <span class="ct-link-icon">📍</span>
+          <div>
+            <div class="ct-link-lbl">Localisation</div>
+            <div class="ct-link-val">Abidjan, Abobo — Rue George Lignon</div>
+          </div>
+        </a>
+
+        <a href="https://github.com" target="_blank" class="ct-link">
+          <span class="ct-link-icon">🐙</span>
+          <div>
+            <div class="ct-link-lbl">GitHub</div>
+            <div class="ct-link-val">github.com/ekrayvann</div>
+          </div>
+          <span class="ct-arr">→</span>
+        </a>
+
+        <a href="https://linkedin.com" target="_blank" class="ct-link">
+          <span class="ct-link-icon">💼</span>
+          <div>
+            <div class="ct-link-lbl">LinkedIn</div>
+            <div class="ct-link-val">linkedin.com/in/ekrayvann</div>
+          </div>
+          <span class="ct-arr">→</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="ct-form">
+      <div class="fg">
+        <label class="flbl">Nom Complet</label>
+        <input type="text" class="finp" placeholder="Votre nom...">
+      </div>
+      <div class="fg">
+        <label class="flbl">Email</label>
+        <input type="email" class="finp" placeholder="votre@email.com">
+      </div>
+      <div class="fg">
+        <label class="flbl">Sujet</label>
+        <input type="text" class="finp" placeholder="Objet du message...">
+      </div>
+      <div class="fg">
+        <label class="flbl">Message</label>
+        <textarea class="ftxt" placeholder="Votre message..."></textarea>
+      </div>
+      <button class="btn btn-c" id="send-btn" onclick="sendMsg()">📡 Envoyer le Message</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+  FOOTER
+════════════════════════════════════════ -->
+<footer>
+  <span>© 2026 — Ekra Yvann Marc Arthur</span>
+  <span class="f-mid">EY//PORTFOLIO</span>
+  <span>CRAFTED WITH 🔐</span>
+</footer>
+
+<button id="top" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<!-- ════════════════════════════════════════
+  JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+/* ── Cursor ── */
+const cur = document.getElementById('cur');
+const curDot = document.getElementById('cur-dot');
+document.addEventListener('mousemove', e => {
+  cur.style.left    = e.clientX + 'px'; cur.style.top    = e.clientY + 'px';
+  curDot.style.left = e.clientX + 'px'; curDot.style.top = e.clientY + 'px';
+});
+document.addEventListener('mousedown', () => cur.style.transform = 'translate(-50%,-50%) scale(.7)');
+document.addEventListener('mouseup',   () => cur.style.transform = 'translate(-50%,-50%) scale(1)');
+
+/* ── Loader ── */
+(function(){
+  const fill = document.getElementById('ld-fill');
+  const txt  = document.getElementById('ld-txt');
+  const msgs = ['Initialisation du système...','Chargement des données...','Connexion sécurisée...','Rendu interface...','Accès autorisé ✓'];
+  let pct = 0, i = 0;
+  const iv = setInterval(() => {
+    pct = Math.min(pct + Math.random() * 22 + 5, 100);
+    fill.style.width = pct + '%';
+    if (i < msgs.length) txt.textContent = msgs[i++];
+    if (pct >= 100) {
+      clearInterval(iv);
+      setTimeout(() => {
+        const ld = document.getElementById('loader');
+        ld.style.opacity = '0';
+        setTimeout(() => ld.style.display = 'none', 800);
+      }, 300);
+    }
+  }, 240);
+})();
+
+/* ── Typewriter for hero name ── */
+(function(){
+  const el   = document.getElementById('hname');
+  const text = 'Ekra Yvann Marc Arthur';
+  let i = 0;
+  const iv = setInterval(() => {
+    el.textContent += text[i++];
+    el.setAttribute('data-text', el.textContent);
+    if (i >= text.length) clearInterval(iv);
+  }, 65);
+})();
+
+/* ── Canvas matrix rain ── */
+(function(){
+  const canvas = document.getElementById('bg');
+  const ctx    = canvas.getContext('2d');
+  function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; drawGrid(); }
+  function drawGrid(){
+    ctx.strokeStyle = 'rgba(0,245,255,.03)'; ctx.lineWidth = .5;
+    for(let x=0; x<canvas.width; x+=60){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke(); }
+    for(let y=0; y<canvas.height; y+=60){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke(); }
+  }
+  resize();
+  const cols  = Math.floor(canvas.width/20);
+  const drops = Array.from({length:cols}, () => Math.random() * -100);
+  const chars = '01アイウエカキクコサシスセ[]{}()>/\\|!@#$%&*';
+  setInterval(() => {
+    ctx.fillStyle = 'rgba(2,5,8,.05)';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = 'rgba(0,245,255,.11)';
+    ctx.font = '13px Share Tech Mono';
+    drops.forEach((y,x) => {
+      ctx.fillText(chars[Math.floor(Math.random()*chars.length)], x*20, y);
+      if(y > canvas.height && Math.random() > .975) drops[x] = 0;
+      drops[x] += .5;
+    });
+  }, 60);
+  window.addEventListener('resize', resize);
+})();
+
+/* ── Scroll top button ── */
+window.addEventListener('scroll', () =>
+  document.getElementById('top').classList.toggle('show', scrollY > 400)
+);
+
+/* ── Fade-in on scroll (sections) ── */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('on'); });
+}, { threshold: .1 });
+document.querySelectorAll('.fi').forEach(el => obs.observe(el));
+
+/* ── Staggered entrance for skill badges ── */
+const badgeObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const badges = e.target.querySelectorAll('.skill-badge');
+    badges.forEach((b, i) => setTimeout(() => b.classList.add('on'), i * 80));
+    badgeObs.unobserve(e.target);
+  });
+}, { threshold: .2 });
+badgeObs.observe(document.getElementById('tech-badges'));
+
+/* ── Send button feedback ── */
+function sendMsg(){
+  const btn = document.getElementById('send-btn');
+  btn.textContent = '✓ Message Envoyé !';
+  btn.style.borderColor = 'var(--green)';
+  btn.style.color       = 'var(--green)';
+  setTimeout(() => {
+    btn.textContent      = '📡 Envoyer le Message';
+    btn.style.borderColor = '';
+    btn.style.color       = '';
+  }, 3000);
+}
+
+/* ── Ripple on project cards ── */
+document.querySelectorAll('.proj-card').forEach(card => {
+  card.addEventListener('click', e => {
+    const span = document.createElement('span');
+    const r    = card.getBoundingClientRect();
+    const size = Math.max(r.width, r.height) * 2;
+    span.style.cssText = `position:absolute;border-radius:50%;transform:scale(0);
+      animation:rpl .6s linear;background:rgba(0,245,255,.12);
+      width:${size}px;height:${size}px;
+      left:${e.clientX-r.left-size/2}px;top:${e.clientY-r.top-size/2}px;pointer-events:none;`;
+    card.appendChild(span);
+    setTimeout(() => span.remove(), 700);
+  });
+});
+const st = document.createElement('style');
+st.textContent = '@keyframes rpl{to{transform:scale(1);opacity:0}}';
+document.head.appendChild(st);
+</script>
+</body>
+</html>
